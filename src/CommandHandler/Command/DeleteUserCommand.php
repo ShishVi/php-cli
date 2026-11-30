@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\CommandHandler\Command;
 
 use App\CommandHandler\CommandInterface;
-use App\UserRepository\UserRepository;
+use App\Infrastructure\Persistence\Json\JsonUserRepository;
 use RuntimeException;
 
 final readonly class DeleteUserCommand implements CommandInterface
 {
     public function __construct(
-        private UserRepository $userRepository,
+        private JsonUserRepository $userRepository,
     ) {
     }
     public function name(): string

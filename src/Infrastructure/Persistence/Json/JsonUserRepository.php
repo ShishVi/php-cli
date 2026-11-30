@@ -2,25 +2,20 @@
 
 declare(strict_types=1);
 
-namespace App\UserRepository;
+namespace App\Infrastructure\Persistence\Json;
 
+use App\Infrastructure\Persistence\UserRepositoryInterface;
 use App\User\User;
-use InvalidArgumentException;
-use JsonException;
-use RuntimeException;
-use UnderflowException;
 
-readonly class UserRepository
+final readonly class JsonUserRepository implements UserRepositoryInterface
 {
-    public function __construct(private readonly string $fileDB)
-    {
-    }
+    public function __construct(private readonly string $fileDB) {}
 
     public function saveUser(User $user): User
     {
         $id = $this->getNextID();
         if (!$id) {
-            throw new InvalidArgumentException('Error get ID');
+            throw new \InvalidArgumentException('Error get ID');
         }
         $user->setID($id);
         $userPayload = $user->toArray();
@@ -29,8 +24,8 @@ readonly class UserRepository
         $payload = json_encode($allUsers, JSON_THROW_ON_ERROR);
         $writed = file_put_contents($this->fileDB, $payload, LOCK_EX);
 
-        if ($writed === false) {
-            throw new RuntimeException('Unable to write to file DB');
+        if (false === $writed) {
+            throw new \RuntimeException('Unable to write to file DB');
         }
 
         return $user;
@@ -38,7 +33,7 @@ readonly class UserRepository
 
     public function getNextID(): int
     {
-        $rows = $this-> getArrAllUser();
+        $rows = $this->getArrAllUser();
         if (empty($rows)) {
             return 1;
         }
@@ -48,30 +43,7 @@ readonly class UserRepository
             $users[$user->getID()] = $user;
         }
 
-
         return max(array_keys($users)) + 1;
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    private function getArrAllUser(): array
-    {
-        if (!is_file($this->fileDB)) {
-            return [];
-        }
-
-        $content = file_get_contents($this->fileDB);
-
-        if ($content === false) {
-            throw new RuntimeException("Cannot read {$this->fileDB}");
-        }
-
-        try {
-            return json_decode($content, true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException $e) {
-            throw new RuntimeException("Cannot parse {$this->fileDB}: {$e->getMessage()}");
-        }
     }
 
     /**
@@ -87,7 +59,7 @@ readonly class UserRepository
         $loadAllUsers = $this->getArrAllUser();
 
         if (empty($loadAllUsers)) {
-            throw new RuntimeException('No entries');
+            throw new \RuntimeException('No entries');
         }
         $userIdDelete = null;
 
@@ -97,20 +69,40 @@ readonly class UserRepository
                 unset($loadAllUsers[$key]);
             }
         }
-        if ($userIdDelete !== null) {
+        if (null !== $userIdDelete) {
             try {
                 $loadAllUsers = array_values($loadAllUsers);
                 $payload = json_encode($loadAllUsers, JSON_THROW_ON_ERROR);
                 file_put_contents($this->fileDB, $payload, LOCK_EX);
-                return (int)$userIdDelete;
-            } catch (JsonException $e) {
 
-                throw new RuntimeException("Error delete User {$userIdDelete}: {$e->getMessage()}");
+                return (int) $userIdDelete;
+            } catch (\JsonException $e) {
+                throw new \RuntimeException("Error delete User {$userIdDelete}: {$e->getMessage()}");
             }
         } else {
+            throw new \RuntimeException("User  {$id} not found!");
+        }
+    }
 
-            throw new RuntimeException("User  {$id} not found!");
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function getArrAllUser(): array
+    {
+        if (!is_file($this->fileDB)) {
+            return [];
+        }
 
+        $content = file_get_contents($this->fileDB);
+
+        if (false === $content) {
+            throw new \RuntimeException("Cannot read {$this->fileDB}");
+        }
+
+        try {
+            return json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
+            throw new \RuntimeException("Cannot parse {$this->fileDB}: {$e->getMessage()}");
         }
     }
 }

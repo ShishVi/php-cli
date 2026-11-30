@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\CommandHandler\Command;
 
 use App\CommandHandler\CommandInterface;
+use App\Infrastructure\Persistence\Json\JsonUserRepository;
 use App\User\User;
-use App\UserRepository\UserRepository;
 use Faker\Factory;
 use InvalidArgumentException;
 use JsonException;
@@ -14,8 +14,8 @@ use JsonException;
 final readonly class AddUserCommand implements CommandInterface
 {
     public function __construct(
-        private UserRepository $userRepository,
-        private Factory        $locale,
+        private JsonUserRepository $userRepository,
+        private Factory            $locale,
     ) {
     }
     public function name(): string
@@ -42,6 +42,7 @@ final readonly class AddUserCommand implements CommandInterface
         }
 
         $savedUser = $this->userRepository->saveUser(new User(null, $name, $lastName, $email));
+
 
         fwrite(STDOUT, "User added: ID={$savedUser->getID()}");
     }

@@ -1,6 +1,7 @@
 .idea
 /vendor/
 /data/*
+.env
 
 # PHP CS Fixer configuration
 /.php-cs-fixer.cache

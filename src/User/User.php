@@ -53,4 +53,18 @@ class User
         );
     }
 
+    public function getName(): string
+    {
+       return $this->name;
+    }
+    public function getLastName(): string
+    {
+        return $this->lastName;
+    }
+
+    public function getEmail(): string
+    {
+        return $this->email;
+    }
+
 }
