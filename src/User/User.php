@@ -4,13 +4,9 @@ declare(strict_types=1);
 
 namespace App\User;
 
-use LogicException;
-
 class User
 {
-    public function __construct(private ?int $id, private readonly string $name, private readonly string $lastName, private readonly string $email = '')
-    {
-    }
+    public function __construct(private ?int $id, private readonly string $name, private readonly string $lastName, private readonly string $email = '') {}
 
     /**
      * @return array<string, mixed>
@@ -27,11 +23,11 @@ class User
 
     public function getID(): int
     {
-        if ($this->id === null) {
-            throw new LogicException('У пользователя нет ID (ещё не сохранён)');
+        if (null === $this->id) {
+            throw new \LogicException('У пользователя нет ID (ещё не сохранён)');
         }
 
-        return (int)$this->id;
+        return (int) $this->id;
     }
 
     public function setID(int $id): void
@@ -42,21 +38,21 @@ class User
     /**
      * @param array<string,mixed> $row
      */
-
     public static function fromArray(array $row): self
     {
         return new self(
-            (int)$row['id'],
-            (string)$row['name'],
-            (string)$row['last_name'],
-            (string)$row['email'],
+            (int) $row['id'],
+            (string) $row['name'],
+            (string) $row['last_name'],
+            (string) $row['email'],
         );
     }
 
     public function getName(): string
     {
-       return $this->name;
+        return $this->name;
     }
+
     public function getLastName(): string
     {
         return $this->lastName;
@@ -66,5 +62,4 @@ class User
     {
         return $this->email;
     }
-
 }

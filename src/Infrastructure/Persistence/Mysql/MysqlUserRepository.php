@@ -4,6 +4,7 @@ namespace App\Infrastructure\Persistence\Mysql;
 
 use App\Infrastructure\Persistence\UserRepositoryInterface;
 use App\User\User;
+use http\Exception\RuntimeException;
 
 final readonly class MysqlUserRepository implements UserRepositoryInterface
 {
@@ -11,15 +12,19 @@ final readonly class MysqlUserRepository implements UserRepositoryInterface
 
     public function saveUser(User $user): User
     {
-        $stmt = $this->pdo->prepare('INSERT INTO user (name, last_name, email) VALUES (:name, :last_name, :email)');
+        try {
+            $stmt = $this->pdo->prepare('INSERT INTO user (name, last_name, email) VALUES (:name, :last_name, :email)');
 
-        $stmt->execute([
-            ':name' => $user->getName(),
-            ':last_name' => $user->getLastName(),
-            ':email' => $user->getEmail(),
-        ]);
+            $stmt->execute([
+                ':name' => $user->getName(),
+                ':last_name' => $user->getLastName(),
+                ':email' => $user->getEmail(),
+            ]);
 
-        return $user;
+            return $user;
+        } catch (\PDOException $e) {
+            throw new RuntimeException('Не удалось сохранить пользователя', 0, $e);
+        }
     }
 
     public function allUsers(): array
@@ -31,12 +36,15 @@ final readonly class MysqlUserRepository implements UserRepositoryInterface
 
     public function deleteUser(int $id): int
     {
-        $stmt = $this->pdo->prepare('DELETE FROM user WHERE id=:id');
+        try {
+            $stmt = $this->pdo->prepare('DELETE FROM user WHERE id=:id');
 
-        $stmt->execute([
-            ':id' => $id,
-        ]);
-
-        return $id;
+            $stmt->execute([
+                ':id' => $id,
+            ]);
+            return $id;
+        } catch (\PDOException $e) {
+            throw new RuntimeException('Не удалось удалить пользователя', 0, $e);
+        }
     }
 }
