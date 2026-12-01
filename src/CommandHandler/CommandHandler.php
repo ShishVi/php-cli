@@ -32,6 +32,6 @@ final class CommandHandler
                 "Unknown command: {$command}",
             );
         }
-        $this->commands[$command]->execute(\array_slice($argv, 2));
+        $this->commands[$command]->execute(array_slice($argv, 2));
     }
 }
