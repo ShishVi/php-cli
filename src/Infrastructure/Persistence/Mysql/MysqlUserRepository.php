@@ -4,7 +4,6 @@ namespace App\Infrastructure\Persistence\Mysql;
 
 use App\Infrastructure\Persistence\UserRepositoryInterface;
 use App\User\User;
-use http\Exception\RuntimeException;
 
 final readonly class MysqlUserRepository implements UserRepositoryInterface
 {
@@ -23,7 +22,7 @@ final readonly class MysqlUserRepository implements UserRepositoryInterface
 
             return $user;
         } catch (\PDOException $e) {
-            throw new RuntimeException('Не удалось сохранить пользователя', 0, $e);
+            throw new \RuntimeException('Не удалось сохранить пользователя', 0, $e);
         }
     }
 
@@ -31,7 +30,9 @@ final readonly class MysqlUserRepository implements UserRepositoryInterface
     {
         $rows = $this->pdo->query('SELECT * FROM user')->fetchAll();
 
-        return array_map(static fn (array $row) => User::fromArray($row), $rows);
+        return array_map(function (array $row) {
+            return User::fromArray($row)->toArray();
+        }, $rows);
     }
 
     public function deleteUser(int $id): int
@@ -42,9 +43,13 @@ final readonly class MysqlUserRepository implements UserRepositoryInterface
             $stmt->execute([
                 ':id' => $id,
             ]);
-            return $id;
+            if ($stmt->rowCount()) {
+                return $id;
+            }
+
+            throw new \RuntimeException('Пользователь с ID: '.$id.' не найден!');
         } catch (\PDOException $e) {
-            throw new RuntimeException('Не удалось удалить пользователя', 0, $e);
+            throw new \RuntimeException('Не удалось удалить пользователя', 0, $e);
         }
     }
 }

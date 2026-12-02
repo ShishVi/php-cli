@@ -27,7 +27,7 @@ final readonly class DeleteUserCommand implements CommandInterface
             $id = (int) $args[0];
             $userID = $this->userRepository->deleteUser($id);
             if ($userID) {
-                fwrite(STDOUT, 'User '.$id.' delete successfully');
+                fwrite(STDOUT, 'Пользователь с ID: '.$id.' успешно удален!');
             }
         } catch (\RuntimeException $e) {
             fwrite(STDERR, 'Errors: '.$e->getMessage());

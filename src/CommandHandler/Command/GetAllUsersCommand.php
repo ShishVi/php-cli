@@ -24,7 +24,7 @@ final readonly class GetAllUsersCommand implements CommandInterface
     public function execute(array $args): void
     {
         $users = $this->userRepository->allUsers();
-        var_dump($users);
+
         if ([] === $users) {
             throw new \InvalidArgumentException('No users found!');
         }
