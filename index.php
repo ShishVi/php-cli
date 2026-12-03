@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Application\User\CreateUser\CreateUserHandle;
 use App\CommandHandler\Command\AddUserCommand;
 use App\CommandHandler\Command\DeleteUserCommand;
 use App\CommandHandler\Command\GetAllUsersCommand;
@@ -30,8 +31,9 @@ try {
     $repositoryFactory = new UserRepositoryFactory($config, new MysqlUserRepositoryFactory());
     $repository = $repositoryFactory->create();
     $locale = new Factory();
+    $handle = new CreateUserHandle($repository, $locale);
     $commands = [
-        new AddUserCommand($repository, $locale),
+        new AddUserCommand($handle),
         new GetAllUsersCommand($repository),
         new DeleteUserCommand($repository),
     ];

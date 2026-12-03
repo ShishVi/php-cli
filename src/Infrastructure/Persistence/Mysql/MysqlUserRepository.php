@@ -20,6 +20,9 @@ final readonly class MysqlUserRepository implements UserRepositoryInterface
                 ':email' => $user->getEmail(),
             ]);
 
+            $id = $this->pdo->lastInsertId();
+            $user->setID($id);
+
             return $user;
         } catch (\PDOException $e) {
             throw new \RuntimeException('Не удалось сохранить пользователя', 0, $e);
