@@ -25,6 +25,9 @@ final readonly class CreateUserHandle
             $email = $this->locale::create('ru_RU')->email();
         } else {
             $email = $command->email;
+            if (false === filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                throw new \InvalidArgumentException('Проверьте почту!');
+            }
         }
 
         $saved = $this->userRepository->saveUser(new User(null, $command->name, $command->lastName, $email));
