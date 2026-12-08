@@ -14,12 +14,17 @@ final readonly class DeleteUserHandle
 
     public function handle(DeleteUserCommandDto $command): DeleteUserResultDto
     {
-        if (!$command->id) {
-            throw new \InvalidArgumentException('Укажите ID пользователя!');
+        try {
+            if (!$command->id) {
+                throw new \InvalidArgumentException('Укажите ID пользователя!');
+            }
+            $deleteUser = $this->userRepository->deleteUser($command->id);
+
+            return new DeleteUserResultDto(
+                $deleteUser
+            );
+        } catch (\RuntimeException $e) {
+            throw new \RuntimeException('Не удалось удалить пользователя', 0, $e);
         }
-        $deleteUser = $this->userRepository->deleteUser($command->id);
-        return new DeleteUserResultDto(
-            $deleteUser
-        );
     }
 }

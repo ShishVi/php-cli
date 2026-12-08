@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Application\User\CreateUser\CreateUserHandle;
 use App\Application\User\DeleteUser\DeleteUserHandle;
+use App\Application\User\ListUsers\ListUsersHandle;
 use App\CommandHandler\Command\AddUserCommand;
 use App\CommandHandler\Command\DeleteUserCommand;
 use App\CommandHandler\Command\GetAllUsersCommand;
@@ -11,6 +12,7 @@ use App\CommandHandler\CommandHandler;
 use App\Infrastructure\Persistence\MysqlUserRepositoryFactory;
 use App\Infrastructure\Persistence\UserRepositoryFactory;
 use App\Infrastructure\Persistence\UserRepositoryInterface;
+use App\Presentation\Http\Controller\UserController;
 use DI\ContainerBuilder;
 use Faker\Factory as FakerFactory;
 use Faker\Generator;
@@ -39,6 +41,11 @@ $builder->addDefinitions([
             $container->get(GetAllUsersCommand::class),
         ]);
     },
+    UserController::class => static fn (ContainerInterface $c): UserController => new UserController(
+        $c->get(CreateUserHandle::class),
+        $c->get(DeleteUserHandle::class),
+        $c->get(ListUsersHandle::class),
+    ),
 ]);
 
 try {

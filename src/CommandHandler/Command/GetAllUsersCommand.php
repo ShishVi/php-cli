@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\CommandHandler\Command;
 
-use App\Application\User\ListUsers\ListUsersHandler;
+use App\Application\User\ListUsers\ListUsersHandle;
 use App\CommandHandler\CommandInterface;
 use SebastianBergmann\Diff\Exception;
 
 final readonly class GetAllUsersCommand implements CommandInterface
 {
     public function __construct(
-        private ListUsersHandler $handle,
+        private ListUsersHandle $handle,
     ) {}
 
     public function name(): string

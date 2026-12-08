@@ -6,7 +6,7 @@ namespace App\Application\User\ListUsers;
 
 use App\Infrastructure\Persistence\UserRepositoryInterface;
 
-final readonly class ListUsersHandler
+final readonly class ListUsersHandle
 {
     public function __construct(
         private UserRepositoryInterface $userRepository,

@@ -51,7 +51,7 @@ final readonly class MysqlUserRepository implements UserRepositoryInterface
             }
 
             throw new \RuntimeException('Пользователь с ID: '.$id.' не найден!');
-        } catch (\PDOException $e) {
+        } catch (\RuntimeException $e) {
             throw new \RuntimeException('Не удалось удалить пользователя', 0, $e);
         }
     }
