@@ -5,19 +5,17 @@ declare(strict_types=1);
 namespace App\CommandHandler\Command;
 
 use App\CommandHandler\CommandInterface;
+use App\Infrastructure\Persistence\UserRepositoryInterface;
 use App\User\User;
-use App\UserRepository\UserRepository;
 use Faker\Factory;
-use InvalidArgumentException;
-use JsonException;
 
 final readonly class AddUserCommand implements CommandInterface
 {
     public function __construct(
-        private UserRepository $userRepository,
-        private Factory        $locale,
-    ) {
-    }
+        private UserRepositoryInterface $userRepository,
+        private Factory $locale,
+    ) {}
+
     public function name(): string
     {
         return 'addUser';
@@ -25,7 +23,7 @@ final readonly class AddUserCommand implements CommandInterface
 
     /**
      * @param string[] $args
-     * @throws JsonException
+     *
      */
     public function execute(array $args): void
     {
@@ -33,17 +31,16 @@ final readonly class AddUserCommand implements CommandInterface
         $lastName = $args[1] ?? null;
         $email = $args[2] ?? null;
 
-        if ($name === null || $lastName === null) {
-            throw new InvalidArgumentException('Usage: addUser <name> <lastName> <email(optional)>');
+        if (null === $name || null === $lastName) {
+            throw new \InvalidArgumentException('Usage: addUser <name> <lastName> <email(optional)>');
         }
 
-        if ($email === null) {
+        if (null === $email) {
             $email = $this->locale::create('ru_RU')->email();
         }
 
         $savedUser = $this->userRepository->saveUser(new User(null, $name, $lastName, $email));
 
-        fwrite(STDOUT, "User added: ID={$savedUser->getID()}");
+        fwrite(STDOUT, "User added: {$savedUser->getName()} {$savedUser->getLastName()}");
     }
-
 }

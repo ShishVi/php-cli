@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\CommandHandler;
 
-use InvalidArgumentException;
-
 final class CommandHandler
 {
     /** @var array<string, CommandInterface> */
@@ -18,17 +16,17 @@ final class CommandHandler
             $this->commands[$command->name()] = $command;
         }
     }
+
     /** @param string[] $argv */
     public function checkCommand(array $argv): void
     {
-
         $command = $argv[1] ?? null;
 
-        if ($command === null) {
-            throw new InvalidArgumentException('Usage: php index.php <command> [args...]');
+        if (null === $command) {
+            throw new \InvalidArgumentException('Usage: php index.php <command> [args...]');
         }
         if (!isset($this->commands[$command])) {
-            throw new InvalidArgumentException(
+            throw new \InvalidArgumentException(
                 "Unknown command: {$command}",
             );
         }
