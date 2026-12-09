@@ -7,7 +7,7 @@ namespace App;
 use App\CommandHandler\CommandHandler;
 use Dotenv\Dotenv;
 
-include_once __DIR__.'/vendor/autoload.php';
+require __DIR__.'/vendor/autoload.php';
 
 if (PHP_SAPI !== 'cli') {
     fwrite(STDERR, 'Usage console!');
