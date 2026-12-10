@@ -15,6 +15,7 @@ final readonly class UserRepositoryFactory
 
     public function create(): UserRepositoryInterface
     {
+
         return match ($this->config['db_source']) {
             'mysql' => $this->mysqlFactory->create($this->config['mysql']),
             'json' => new JsonUserRepository($this->config['json_path']),

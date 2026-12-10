@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\CommandHandler\Command;
 
+use App\Application\User\DeleteUser\DeleteUserCommandDto;
+use App\Application\User\DeleteUser\DeleteUserHandle;
 use App\CommandHandler\CommandInterface;
-use App\Infrastructure\Persistence\UserRepositoryInterface;
 
 final readonly class DeleteUserCommand implements CommandInterface
 {
     public function __construct(
-        private UserRepositoryInterface $userRepository,
+        private DeleteUserHandle $handle,
     ) {}
 
     public function name(): string
@@ -25,10 +26,8 @@ final readonly class DeleteUserCommand implements CommandInterface
     {
         try {
             $id = (int) $args[0];
-            $userID = $this->userRepository->deleteUser($id);
-            if ($userID) {
-                fwrite(STDOUT, 'Пользователь с ID: '.$id.' успешно удален!');
-            }
+            $userID = $this->handle->handle(new DeleteUserCommandDto($id));
+            fwrite(STDOUT, 'Пользователь с ID: '.$userID->id.' успешно удален!');
         } catch (\RuntimeException $e) {
             fwrite(STDERR, 'Errors: '.$e->getMessage());
         }
